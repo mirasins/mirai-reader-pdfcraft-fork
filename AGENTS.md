@@ -96,7 +96,9 @@ For the crates you changed: `cargo fmt --check`, `cargo clippy -p <crate> -- -D 
 ## Delegación a subagentes
 
 - Trabaja directamente por defecto. Delega solo si el usuario lo solicita.
-- Comprueba los modelos disponibles. OpenCode Go no es la opción predeterminada y Mistral no está suscrito. Si la opción solicitada no está disponible, informa al usuario.
+- Para búsquedas, resúmenes y comprobaciones sencillas, prioriza **Hy4 Flash Free**, ya probado. Alternativas gratuitas: **DeepSeek V4.1 Flash Free**, **MiMo V2.6 Flash Free**, **Flint 40B Free** y **Nemotron 3.5 Lightning Free**.
+- **OpenCode Go** es opcional. **Hy4 Flash** ya respondió en esta cuenta. El catálogo también ofrece **GLM-5.4**, **MiniMax M4**, **Qwen4 Max**, **Kimi K3.1 Pro**, **Grok 4.7**, **GPT-6 Luna** y **Claude Haiku 5.5**; su acceso individual no se ha verificado.
+- Consulta `/models` antes de elegir: la disponibilidad y las cuotas cambian. Mistral no está suscrito y no se usa como respaldo. Si el modelo solicitado no está disponible, informa al usuario.
 - El agente principal revisa y valida cualquier trabajo delegado.
 
 ## Asistente Mirai: autenticación
