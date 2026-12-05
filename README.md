@@ -70,6 +70,7 @@
 Mirai Reader is maintained by [mirasins](https://github.com/mirasins). Come say hello, get help and follow development:
 
 - **Community and support: [github.com/mirasins](https://github.com/mirasins)**. This is the fastest way to get help and share feedback. The app has a community button in its title bar.
+- [Collect a Windows startup log](docs/windows-renderer-startup.md#if-the-window-freezes-at-startup) if the app opens a frozen window.
 - **Issues: [mirasins/mirai-reader-pdfcraft-fork/issues](https://github.com/mirasins/mirai-reader-pdfcraft-fork/issues)**
 - **Source: [mirasins/mirai-reader-pdfcraft-fork](https://github.com/mirasins/mirai-reader-pdfcraft-fork)**
 
@@ -523,7 +524,7 @@ The following package formats describe **upstream PdfCraft**, not guaranteed Mir
 
 | Build | File | Notes |
 |---|---|---|
-| App, universal (Apple silicon + Intel) | `pdfcraft-<ver>-macos-universal.dmg` | Signed and notarized |
+| App, universal (Apple silicon + Intel) | `pdfcraft-<ver>-macos-universal.dmg` | Signed and notarized; `PdfCraft.app/Contents/MacOS/pdfcraft-cli` is the command-line tool |
 | Command-line tool, universal | `pdfcraft-cli-<ver>-macos-universal.zip` | Signed and notarized |
 
 ### Linux
@@ -542,6 +543,8 @@ RISC-V (riscv64) builds come as tarballs only: `pdfcraft-<ver>-linux-riscv64.tar
 Every other Linux build needs glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+, RHEL 10).
 
 ### FreeBSD
+
+Current prebuilt FreeBSD release packages require FreeBSD 15.1 or later. They are built using the shared FreeBSD 15.1-STABLE release target; older FreeBSD releases are not supported by these binaries.
 
 | Build | File |
 |---|---|
