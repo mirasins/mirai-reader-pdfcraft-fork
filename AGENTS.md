@@ -93,15 +93,11 @@ For the crates you changed: `cargo fmt --check`, `cargo clippy -p <crate> -- -D 
 - The app's name is **Mirai Reader** (`crates/ui-egui/src/brand.rs`); identifiers keep the upstream PdfCraft names so settings and installs carry over. Keep the ArtCraft trademark assets out of the fork; use the app icon instead.
 - Keep community, issues and source links on the fork, and label upstream links and credits as the original project's. Keep the fork's release channel and version when merging upstream.
 
-## OpenCode: delegación a subagentes
+## Delegación a subagentes
 
-- Usa GPT-6.1 Terra como primera opción para subagentes, priorizando el proveedor OpenAI. Puedes usar otros modelos y proveedores cuando la tarea lo requiera. Consulta los modelos disponibles antes de seleccionarlos; no fijes identificadores de API en el código o la documentación.
-- Delega tareas acotadas de búsqueda, revisión, implementación y pruebas según las capacidades disponibles, sin exigir verificación cruzada entre proveedores. El usuario decidirá cuándo verificar el trabajo o solicitar un agente verificador.
-- Puedes usar modelos de cualquiera de los proveedores disponibles según la tarea; no hay restricción de proveedor para los subagentes.
-- Considera capacidad, fiabilidad, coste y disponibilidad. Si un modelo falla o agota su cuota, informa del cambio y elige una alternativa adecuada de cualquier proveedor disponible; no insistas en el modelo que está fallando.
-- Para resolver problemas complicados (diseño o arquitectura difícil, errores que no ceden, revisiones de alto riesgo), puedes escalar a modelos más capaces, como Claude Opus 5.5, GPT-6.1 Sol u otros de gama alta disponibles. Indica por qué escalas y vuelve al modelo habitual para el trabajo rutinario.
-- El agente principal coordina, toma las decisiones complejas y hace la revisión final del trabajo delegado.
-- Si un modelo solicitado no está disponible, informa al usuario y usa otro cuando sea adecuado.
+- Trabaja directamente por defecto. Delega solo si el usuario lo solicita.
+- Comprueba los modelos disponibles. OpenCode Go no es la opción predeterminada y Mistral no está suscrito. Si la opción solicitada no está disponible, informa al usuario.
+- El agente principal revisa y valida cualquier trabajo delegado.
 
 ## Asistente Mirai: autenticación
 
