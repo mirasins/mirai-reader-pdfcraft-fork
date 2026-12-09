@@ -15,13 +15,9 @@ const COPY_LINK: &str = "pdfcraft:copy-version-info";
 /// Copy version info action after them. `version` is the one the running app gives for itself, so
 /// the tab shows the version that Copy version info copies.
 fn info(version: Option<&str>) -> AboutInfo {
-    let info = AboutInfo::new(
-        brand::APP_NAME,
-        brand::UPSTREAM_CREDIT,
-        pdfcraft_engine::build_info::version_reported(version),
-    )
-    .mark(AboutImage::svg("Mirai", brand::MARK))
-    .built_with(brand::FORK_NOTICE);
+    let info = AboutInfo::new(brand::APP_NAME, brand::UPSTREAM_CREDIT, pdfcraft_engine::build_info::version_reported(version))
+        .mark(AboutImage::svg("Mirai", brand::MARK))
+        .built_with(brand::FORK_NOTICE);
     use pdfcraft_engine::links;
     let upstream = [
         AboutLink::new("PdfCraft on GitHub (original project)", links::UPSTREAM).icon(IconId::new("code-xml")),
