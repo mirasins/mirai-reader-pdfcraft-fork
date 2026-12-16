@@ -184,18 +184,28 @@ fn a_failed_update_says_why_at_the_next_start() {
     assert!(shown_startup_notices(app).is_empty());
     // The file is outside PdfCraft's hands: a long one is cut, not shown whole. Its start and its
     // end stay, and the end of a failed put-back says where the previous files are.
+    // Keep this fixture below the update reader’s 4096-byte cap but well above the display limit.
     let long = format!(
         "couldn't replace pdfcraft.exe ({}); couldn't put back pdfcraft.exe (Access is denied). The previous files are in C:\\PdfCraft\\update-recovery-1",
-        "é".repeat(100_000)
+        "é".repeat(1_500)
     );
     std::fs::write(paths.logs().join("self-update-error.txt"), long).unwrap();
     let mut app = crate::startup::test_app();
     super::notify_failed_update(&mut app, &paths);
     let notices = shown_startup_notices(app);
     let notice = notices.iter().find(|notice| notice.contains("didn't install")).expect("the update notice");
-    assert!(notice.chars().count() < 400, "{} chars", notice.chars().count());
+    assert!(notice.chars().count() < 700, "{} chars", notice.chars().count());
     assert!(notice.contains("couldn't replace pdfcraft.exe (éé") && notice.contains("é … é"), "{notice}");
     assert!(notice.ends_with("The previous files are in C:\\PdfCraft\\update-recovery-1"), "{notice}");
+    // The update reader independently caps oversized records at 4096 bytes.
+    // Split a multi-byte character at that boundary; neither layer should display garbage.
+    let oversized = format!("x{}", "é".repeat(3_000));
+    std::fs::write(paths.logs().join("self-update-error.txt"), oversized).unwrap();
+    let mut app = crate::startup::test_app();
+    super::notify_failed_update(&mut app, &paths);
+    let notices = shown_startup_notices(app);
+    let notice = notices.iter().find(|notice| notice.contains("didn't install")).expect("the update notice");
+    assert!(notice.chars().count() < 700 && notice.ends_with('…') && !notice.contains('\u{fffd}'), "{notice}");
     // Both start-up notices remain visible as separate cards.
     std::fs::write(paths.logs().join("self-update-error.txt"), "couldn't replace pdfcraft.exe (Access is denied. (os error 5))").unwrap();
     let mut app = crate::startup::test_app();
