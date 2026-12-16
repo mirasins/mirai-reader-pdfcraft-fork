@@ -587,9 +587,9 @@ fn expanded_sidebar_fits_tool_names_and_the_optional_badge() {
     h.run_steps(3);
     h.get_by_label("View more").click();
     h.run_steps(4);
-    tool_row(&h, "AI assistant").hover();
+    tool_row(&h, "Mirai Assistant").hover();
     h.run_steps(3);
-    let ai = tool_row(&h, "AI assistant").rect();
+    let ai = tool_row(&h, "Mirai Assistant").rect();
     let text = painted_text(&h);
     for label in [
         "Use print production",
@@ -597,7 +597,7 @@ fn expanded_sidebar_fits_tool_names_and_the_optional_badge() {
         "Prepare for accessibility",
         "Apply PDF standards",
         "Add search index",
-        "AI assistant",
+        "Mirai Assistant",
         "Optional",
     ] {
         let row = if label == "Optional" { ai } else { tool_row(&h, label).rect() };
