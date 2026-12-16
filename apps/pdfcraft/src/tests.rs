@@ -193,7 +193,7 @@ fn a_failed_update_says_why_at_the_next_start() {
     super::notify_failed_update(&mut app, &paths);
     let notices = shown_startup_notices(app);
     let notice = notices.iter().find(|notice| notice.contains("didn't install")).expect("the update notice");
-    assert!(notice.chars().count() < 700, "{} chars", notice.chars().count());
+    assert!(notice.chars().count() < 400, "{} chars", notice.chars().count());
     assert!(notice.contains("couldn't replace pdfcraft.exe (éé") && notice.contains("é … é"), "{notice}");
     assert!(notice.ends_with("The previous files are in C:\\PdfCraft\\update-recovery-1"), "{notice}");
     // Both start-up notices remain visible as separate cards.
