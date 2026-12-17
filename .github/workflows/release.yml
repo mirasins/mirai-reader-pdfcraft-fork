@@ -44,13 +44,13 @@ jobs:
               assert get('git/ref/heads/main')['object']['sha']==sha
               return d
           draft()
-          for no,name,yml,attempt in [(49902030076,'CI','ci.yml',1),(49902067632,'Release','release.yml',1)]:
+          for no,name,yml,event,attempt in [(49902030076,'CI','ci.yml','workflow_dispatch',1),(50010554729,'Release','release.yml','schedule',1)]:
               d=get(f'actions/runs/{no}')
-              assert (d['head_sha'],d['name'],d['path'],d['event'],d['status'],d['conclusion'],d['run_attempt'])==(sha,name,f'.github/workflows/{yml}','workflow_dispatch','completed','success',d['run_attempt'])
-              assert d['run_attempt'] in ((1,) if name=='CI' else (1,2))
+              assert (d['head_sha'],d['name'],d['path'],d['event'],d['status'],d['conclusion'],d['run_attempt'])==(sha,name,f'.github/workflows/{yml}',event,'completed','success',attempt)
+              assert name=='CI' or d['head_branch']=='main'
           # The run-wide artifact collection includes successful earlier attempts.
           # Read jobs across attempts; a failed-job rerun need not repeat Windows builds.
-          all_jobs=get('actions/runs/49902067632/jobs?filter=all&per_page=100')['jobs']
+          all_jobs=get('actions/runs/50010554729/jobs?filter=all&per_page=100')['jobs']
           assert len(all_jobs)<100
           effective={}
           for job in sorted(all_jobs,key=lambda j:(j.get('run_attempt',0),j['id'])):
@@ -66,7 +66,7 @@ jobs:
           expected={a['name'].replace(old[1:],tag[1:]) for a in previous['assets']} - {'SHA256SUMS.txt'}
           assert len(expected)==24
           assert all(re.fullmatch(r'[a-zA-Z0-9._-]+',n) and n.startswith('pdfcraft-') and tag[1:] in n for n in expected)
-          arts=[a for a in get('actions/runs/49902067632/artifacts?per_page=100')['artifacts'] if a['name'].startswith('release-')]
+          arts=[a for a in get('actions/runs/50010554729/artifacts?per_page=100')['artifacts'] if a['name'].startswith('release-')]
           assert {a['name'] for a in arts}=={'release-'+n for n in ['windows-x64','windows-arm64','linux-x86_64','linux-aarch64','linux-riscv64','flatpak-x86_64','flatpak-aarch64','arch-x86_64','arch-aarch64','web']}
           assert len(arts)==10, 'Refusing missing or duplicate package archives across attempts'
           with tempfile.TemporaryDirectory() as folder:
