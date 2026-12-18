@@ -1,58 +1,107 @@
 name: Release
 
 on:
-  # A nightly dry run on main: every release build except macOS, nothing signed or released
-  # (craft-common-actions release.yml `dry-run`). Finds release-only breakage before release day.
-  schedule:
-    - cron: "20 2 * * *"
-  push:
-    branches: [release]
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Version override for a test run, e.g. 0.2.0-rc.1 (empty: Cargo.toml)"
-        type: string
-        default: ""
-      dry-run:
-        description: "Build without publishing; use a non-release branch to avoid release signing steps"
-        type: boolean
-        default: true
 
 permissions:
+  actions: read
   contents: write
-  packages: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: reader-draft-488108154
   cancel-in-progress: false
 
 jobs:
-  release:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/release.yml@main
-    with:
-      dry-run: ${{ github.event_name == 'schedule' || inputs.dry-run }}
-      has-freebsd: false
-      app-name: pdfcraft
-      app-title: PdfCraft
-      macos-runner: macos-15
-      macos-split-build: true
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      version: ${{ inputs.version }}
-    secrets:
-      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-      KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-      AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
-      AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
-      AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
-      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
-      ARTCRAFT_SERVICES_DISPATCH_TOKEN: ${{ secrets.ARTCRAFT_SERVICES_DISPATCH_TOKEN }}
+  draft-assets:
+    if: github.repository == 'mirasins/mirai-reader-pdfcraft-fork' && github.ref == 'refs/heads/validation/draft-reader-0.23.2-mirai.2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and attach packages to existing draft only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess,zipfile,shutil,urllib.parse,tempfile,os,re
+          repo=os.environ['GITHUB_REPOSITORY']
+          base=f'repos/{repo}'
+          sha='98992029dfbc244d444a80b5a09e443b8b017398'
+          draft_id=488108154
+          tag='v0.23.2-mirai.2'
+          old='v0.23.2-mirai.1'
+          assert repo=='mirasins/mirai-reader-pdfcraft-fork'
+          def get(path):
+              return json.loads(subprocess.check_output(['gh','api',f'{base}/{path}']))
+          def sha256(p):
+              with open(p,'rb') as f:
+                  return 'sha256:'+hashlib.file_digest(f,'sha256').hexdigest()
+          def draft():
+              d=get(f'releases/{draft_id}')
+              assert d['draft'] and d['tag_name']==tag and d['target_commitish'] in ('main',sha)
+              assert d['name']=='Mirai Reader v0.23.2-mirai.2'
+              assert d['html_url'].endswith('/untagged-c289e334d02ea577b4ac')
+              assert get('git/ref/heads/main')['object']['sha']==sha
+              return d
+          draft()
+          for no,name,yml,event,attempt in [(50255563283,'CI','ci.yml','workflow_dispatch',1),(50255631160,'Release','release.yml','workflow_dispatch',1)]:
+              d=get(f'actions/runs/{no}')
+              assert (d['head_sha'],d['name'],d['path'],d['event'],d['status'],d['conclusion'],d['run_attempt'])==(sha,name,f'.github/workflows/{yml}',event,'completed','success',attempt)
+              assert d['head_branch']=='validation/sync-2026-12-18'
+          # The run-wide artifact collection includes successful earlier attempts.
+          # Read jobs across attempts; a failed-job rerun need not repeat Windows builds.
+          all_jobs=get('actions/runs/50255631160/jobs?filter=all&per_page=100')['jobs']
+          assert len(all_jobs)<100
+          effective={}
+          for job in sorted(all_jobs,key=lambda j:(j.get('run_attempt',0),j['id'])):
+              if job['conclusion']!='skipped' or job['name'] not in effective:
+                  effective[job['name']]=job
+          jobs=list(effective.values())
+          assert all(job['conclusion']=='skipped' for job in all_jobs if 'macOS' in job['name'] or 'Draft GitHub Release' in job['name'])
+          assert any('Draft GitHub Release' in j['name'] and j['conclusion']=='skipped' for j in jobs)
+          assert all(j['conclusion']=='skipped' for j in jobs if 'macOS' in j['name'])
+          assert all(any(j['name'].endswith('Windows '+arch) and j['conclusion']=='success' for j in jobs) for arch in ('x64','arm64'))
+          previous=get(f'releases/tags/{old}')
+          assert not previous['draft'] and not previous['prerelease']
+          expected={a['name'].replace(old[1:],tag[1:]) for a in previous['assets']} - {'SHA256SUMS.txt'}
+          assert len(expected)==24
+          assert all(re.fullmatch(r'[a-zA-Z0-9._-]+',n) and n.startswith('pdfcraft-') and tag[1:] in n for n in expected)
+          arts=[a for a in get('actions/runs/50255631160/artifacts?per_page=100')['artifacts'] if a['name'].startswith('release-')]
+          assert {a['name'] for a in arts}=={'release-'+n for n in ['windows-x64','windows-arm64','linux-x86_64','linux-aarch64','linux-riscv64','flatpak-x86_64','flatpak-aarch64','arch-x86_64','arch-aarch64','web']}
+          assert len(arts)==10, 'Refusing missing or duplicate package archives across attempts'
+          with tempfile.TemporaryDirectory() as folder:
+              root=pathlib.Path(folder)
+              found={}
+              for a in arts:
+                  assert not a['expired'] and re.fullmatch(r'sha256:[0-9a-f]{64}',a['digest'])
+                  zip_path=root/'download.zip'
+                  with zip_path.open('wb') as f:
+                      subprocess.run(['gh','api',f"{base}/actions/artifacts/{a['id']}/zip"],stdout=f,check=True)
+                  assert sha256(zip_path)==a['digest'],a['name']
+                  with zipfile.ZipFile(zip_path) as z:
+                      for m in z.infolist():
+                          n=pathlib.PurePosixPath(m.filename).name
+                          if n not in expected:
+                              continue
+                          assert n not in found and not m.is_dir() and m.file_size>0
+                          with z.open(m) as inp,(root/n).open('wb') as out:
+                              shutil.copyfileobj(inp,out)
+                          found[n]=sha256(root/n)
+                  zip_path.unlink()
+              assert found.keys()==expected,(expected-found.keys())
+              sums=root/'SHA256SUMS.txt'
+              sums.write_text(''.join(f"{found[n][7:]}  {n}\n" for n in sorted(found)))
+              found[sums.name]=sha256(sums)
+              def matches(a):
+                  return a['name'] in found and a['digest']==found[a['name']] and a['state']=='uploaded' and a['size']==(root/a['name']).stat().st_size
+              for n in sorted(found):
+                  d=draft()
+                  assert all(map(matches,d['assets'])), 'Unexpected existing draft asset; nothing overwritten'
+                  if n not in {a['name'] for a in d['assets']}:
+                      url=f'https://uploads.github.com/{base}/releases/{draft_id}/assets?'+urllib.parse.urlencode({'name':n})
+                      data=subprocess.check_output(['curl','--fail-with-body','--silent','--show-error','--max-time','360','-X','POST','-H','Content-Type: application/octet-stream','-H','Authorization: Bearer '+os.environ['GH_TOKEN'],'--data-binary','@'+str(root/n),url])
+                      assert matches(json.loads(data)),n
+              d=draft()
+              assert {a['name'] for a in d['assets']}==found.keys() and all(map(matches,d['assets']))
+              print(f"Verified {len(found)} assets attached to draft {draft_id}; draft remains private.")
+          PY
