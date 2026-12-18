@@ -3112,7 +3112,7 @@ fn unused_document_tab_space_moves_and_zooms_the_window(os: craft::window::polic
     });
     h.run_steps(6);
     if os == policy::Os::Windows {
-        for label in ["Home", "Open", "Discord", "Minimize", "Maximize", "Close"] {
+        for label in ["Home", "Open", "Community", "Minimize", "Maximize", "Close"] {
             let title = h.get_by_role_and_label(egui::accesskit::Role::Group, "Title Bar");
             let button = title.get_by_role_and_label(egui::accesskit::Role::Button, label).rect();
             h.hover_at(button.center());
