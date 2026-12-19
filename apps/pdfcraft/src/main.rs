@@ -932,7 +932,7 @@ fn notify_failed_update(app: &mut PdfCraftApp, paths: &craft_update::Paths) {
             error.to_owned()
         };
         log::warn!("the last update didn't install: {shown}");
-        // Startup notices are queued separately, preserving any renderer warning.
+        // Queue the update failure without replacing any earlier startup notices.
         app.notify_fmt("The last update didn't install: {error}", &[("error", &shown)]);
     }
 }

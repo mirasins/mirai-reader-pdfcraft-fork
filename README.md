@@ -524,10 +524,12 @@ The following package formats describe **upstream PdfCraft**, not guaranteed Mir
 
 ### macOS
 
+Choose `aarch64` for Apple silicon or `x86_64` for Intel wherever the filename uses `<arch>`. The `universal` download runs on either Mac.
+
 | Build | File | Notes |
 |---|---|---|
-| App, universal (Apple silicon + Intel) | `pdfcraft-<ver>-macos-universal.dmg` | Signed and notarized; `PdfCraft.app/Contents/MacOS/pdfcraft-cli` is the command-line tool |
-| Command-line tool, universal | `pdfcraft-cli-<ver>-macos-universal.zip` | Signed and notarized |
+| App, Apple silicon or Intel | `pdfcraft-<ver>-macos-<arch>.dmg` | Signed and notarized; `PdfCraft.app/Contents/MacOS/pdfcraft-cli` is the command-line tool |
+| Command-line tool, Apple silicon or Intel | `pdfcraft-cli-<ver>-macos-<arch>.zip` | Signed and notarized |
 
 ### Linux
 
