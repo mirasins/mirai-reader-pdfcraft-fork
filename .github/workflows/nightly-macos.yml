@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   gate:
+    # Mirai does not run paid macOS jobs.
+    if: github.repository == 'storytold/pdfcraft'
     # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
     uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
     with:
