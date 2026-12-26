@@ -483,7 +483,8 @@ The MSI installs for your account only by default, without administrator privile
 "Everyone on this computer" on its first page, or pass `ALLUSERS=1` from an elevated terminal, to install
 for all users. It adds "Edit with Mirai Reader"
 and "Combine files in Mirai Reader" (select several PDFs: they land in the Combine files tab of the
-running Mirai Reader) to the right-click menu of PDF files and "Create PDF with Mirai Reader…" to the right-click menu of
+running Mirai Reader) to the right-click menu of PDF files and "Create PDF with Mirai Reader…" and
+"Combine files in Mirai Reader" to the right-click menu of
 images (.png .jpg .jpeg .tif .tiff .gif .bmp .jp2 .j2k .jpx) in File Explorer (on Windows 11, under
 "Show more options"), without changing which app opens them by default. For unattended deployment
 without a desktop shortcut (add `ALLUSERS=1`, from an elevated terminal, for an all-users install):
@@ -496,7 +497,7 @@ msiexec /i "pdfcraft-<ver>-windows-x64.msi" /qn /norestart INSTALLDESKTOPSHORTCU
 |---|---|
 | `INSTALLDESKTOPSHORTCUT` | the desktop shortcut |
 | `INSTALLPDFCONTEXTMENU` | "Edit with Mirai Reader" and "Combine files in Mirai Reader" on PDF files |
-| `INSTALLIMAGECONTEXTMENU` | "Create PDF with Mirai Reader…" on images |
+| `INSTALLIMAGECONTEXTMENU` | "Create PDF with Mirai Reader…" and "Combine files in Mirai Reader" on images |
 
 All three are on for a first install. An upgrade keeps what the installed version has: a shortcut
 or menu entry that is there stays, and one that is missing (left out at install, or a desktop
